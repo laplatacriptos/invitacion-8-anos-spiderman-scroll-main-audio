@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invitación — ¡Mis 7 Años! | Edición Spider-Man</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <main class="invitation-frame">
+    <!-- Música MP3 en bucle que comienza al abrir la invitación -->
+    <audio
+      id="bg-music-loop"
+      src="musica.mp3"
+      loop
+      preload="auto"
+    ></audio>
+
+    <!-- Segundo video en bucle infinito y sin sonido (precargado debajo) -->
+    <video
+      id="bg-video-loop"
+      class="bg-video hidden"
+      playsinline
+      loop
+      muted
+      preload="auto"
+      controlsList="nodownload"
+      disablePictureInPicture
+    >
+      <source src="videobucle.mp4" type="video/mp4" />
+    </video>
+
+    <!-- Primer video sin sonido, pausado en el cuadro inicial hasta abrir la invitación (SIN loop) -->
+    <video
+      id="bg-video"
+      class="bg-video"
+      playsinline
+      muted
+      preload="auto"
+      controlsList="nodownload"
+      disablePictureInPicture
+    >
+      <source src="video_1.mp4" type="video/mp4" />
+      Tu navegador no soporta la reproducción de video MP4.
+    </video>
+
+    <!-- Capa oscura con trama de cómic que se activa a los 6 segundos cuando el video pasa al fondo -->
+    <div id="video-backdrop" class="video-backdrop" aria-hidden="true"></div>
+
+    <!-- Foto del cumpleañero encajada en la esquina superior derecha -->
+    <div class="corner-photo-badge" aria-label="Foto del cumpleañero">
+      <img
+        id="birthday-avatar"
+        class="corner-photo-img"
+        src="cumpleanero.jpg"
+        alt="Foto del cumpleañero"
+      />
+    </div>
+
+    <!-- Botón inicial ubicado sobre la franja negra del cuadro 0 -->
+    <button
+      id="btn-open-invitation"
+      class="btn-open-seal"
+      type="button"
+    >
+      ¡Abrir la invitación!
+    </button>
+
+    <!-- Control de audio de la canción MP3 -->
+    <button
+      id="btn-audio"
+      class="btn-audio muted"
+      type="button"
+      aria-label="Activar sonido"
+      title="Activar sonido"
+      aria-pressed="false"
+    >
+      <svg class="audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        <line class="mute-slash" x1="3" y1="3" x2="21" y2="21" />
+      </svg>
+    </button>
+
+    <!-- Botón opcional para ir directo a los botones antes de los 6 segundos -->
+    <button id="btn-skip" class="btn-skip hidden" type="button">
+      Ver invitación →
+    </button>
+
+    <!-- Botón flotante para deslizar hacia abajo (visible mientras no se llega al fondo) -->
+    <button
+      id="btn-scroll-down"
+      class="btn-scroll-down hidden"
+      type="button"
+      aria-label="Deslizar hacia abajo"
+    >
+      <span aria-hidden="true">🕸️</span>
+      <span>DESLIZÁ HACIA ABAJO</span>
+      <span class="scroll-arrow-down" aria-hidden="true">↓</span>
+    </button>
+
+    <!-- Botón flotante para subir como ascensor al llegar al fondo -->
+    <button
+      id="btn-scroll-top"
+      class="btn-scroll-top hidden"
+      type="button"
+      aria-label="Subir hasta arriba"
+    >
+      <span aria-hidden="true">🕸️</span>
+      <span class="scroll-arrow-up" aria-hidden="true">↑</span>
+      <span>SUBIR</span>
+    </button>
+
+    <!-- Contenido interactivo escroleable sobre el video de fondo -->
+    <section id="sheet-overlay" class="sheet-overlay" aria-label="Contenido de la invitación">
+      <header class="sheet-header">
+        <p id="eyebrow-text" class="eyebrow">¡MIS 7 AÑOS!</p>
+        <h1 id="birthday-title">¡ESTÁS INVITADO!</h1>
+        <div class="arc-divider">
+          <span class="arc-core-icon" aria-hidden="true"></span>
+        </div>
+        <p id="invitation-phrase" class="phrase">
+          Cargando mensaje especial...
+        </p>
+        <p class="scroll-hint">Deslizá hacia abajo y tocá cada telaraña para desplegar la aventura</p>
+      </header>
+
+      <nav class="action-buttons" aria-label="Opciones de la invitación">
+        <!-- 1. Botón de fecha (ícono a la izquierda, texto a la derecha) -->
+        <div class="feature-block align-left">
+          <button id="btn-fecha" class="hero-btn feature-card trigger-blue" type="button" aria-expanded="false" aria-controls="panel-fecha">
+            <span class="icon-ring" aria-hidden="true">
+              <span class="web-emoji">🕸️</span>
+            </span>
+            <span class="feature-copy">
+              <span class="feature-title">Fecha del evento</span>
+              <span class="feature-desc">El día y horario de la gran fiesta arácnida.</span>
+            </span>
+          </button>
+
+          <div id="panel-fecha" class="panel-content hidden">
+            <h2>Fecha del Evento</h2>
+            <p id="event-date-text" class="panel-highlight"></p>
+            <p id="event-time-text" class="panel-sub"></p>
+            <a
+              id="calendar-link"
+              class="secondary-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Agendar en Google Calendar
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. Botón de temporizador (texto a la izquierda, ícono a la derecha) -->
+        <div class="feature-block align-right">
+          <button id="btn-contador" class="hero-btn feature-card reverse-card trigger-yellow" type="button" aria-expanded="false" aria-controls="panel-contador">
+            <span class="feature-copy">
+              <span class="feature-title">Temporizador</span>
+              <span class="feature-desc">Cuenta regresiva hasta que arranque la acción.</span>
+            </span>
+            <span class="icon-ring" aria-hidden="true">
+              <span class="web-emoji">🕸️</span>
+            </span>
+          </button>
+
+          <div id="panel-contador" class="panel-content hidden">
+            <h2>Cuenta Regresiva</h2>
+            <div class="countdown-grid">
+              <div class="time-box">
+                <span id="days">00</span>
+                <small>Días</small>
+              </div>
+              <div class="time-box">
+                <span id="hours">00</span>
+                <small>Horas</small>
+              </div>
+              <div class="time-box">
+                <span id="minutes">00</span>
+                <small>Minutos</small>
+              </div>
+              <div class="time-box">
+                <span id="seconds">00</span>
+                <small>Segundos</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Botón de mapa / lugar (ícono a la izquierda, texto a la derecha) -->
+        <div class="feature-block align-left">
+          <button id="btn-lugar" class="hero-btn feature-card trigger-red" type="button" aria-expanded="false" aria-controls="panel-lugar">
+            <span class="icon-ring" aria-hidden="true">
+              <span class="web-emoji">🕸️</span>
+            </span>
+            <span class="feature-copy">
+              <span class="feature-title">Lugar de encuentro</span>
+              <span class="feature-desc">Coordenadas exactas para llegar con Google Maps.</span>
+            </span>
+          </button>
+
+          <div id="panel-lugar" class="panel-content hidden">
+            <h2>Lugar de Encuentro</h2>
+            <p id="event-address-text" class="panel-highlight"></p>
+            <a
+              id="maps-link"
+              class="secondary-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir en Google Maps ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- 4. Botón de regalos (texto a la izquierda, ícono a la derecha) -->
+        <div class="feature-block align-right">
+          <button id="btn-regalos" class="hero-btn feature-card reverse-card trigger-yellow" type="button" aria-expanded="false" aria-controls="panel-regalos">
+            <span class="feature-copy">
+              <span class="feature-title">Sugerencias de regalos</span>
+              <span class="feature-desc">Ideas temáticas de Spider-Man para los 7 años.</span>
+            </span>
+            <span class="icon-ring" aria-hidden="true">
+              <span class="web-emoji">🕸️</span>
+            </span>
+          </button>
+
+          <div id="panel-regalos" class="panel-content hidden">
+            <h2>Sugerencias de regalos</h2>
+            <ul id="gifts-list" class="gifts-list"></ul>
+            <p id="gift-alias-note" class="gift-alias-note"></p>
+            <button id="btn-copy-alias" class="copy-alias-btn" type="button">
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-alias-label">Copiar alias</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Confirmar asistencia (texto a la izquierda, ícono a la derecha) -->
+        <div class="feature-block align-right">
+          <a
+            id="btn-whatsapp"
+            class="hero-btn whatsapp-btn feature-card reverse-card"
+            href="https://wa.me/5492214948539?text=%C2%A1Hola!%20Confirmo%20asistencia%20al%20cumple%20el%2019%20de%20diciembre.%20%C2%A1Nos%20vemos%20ah%C3%AD!%20%F0%9F%95%B8%EF%B8%8F%F0%9F%95%B7%EF%B8%8F"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="feature-copy">
+              <span class="feature-title">Confirmar asistencia</span>
+              <span class="feature-desc">Avisá por WhatsApp que venís a festejar.</span>
+            </span>
+            <span class="icon-ring wa-ring" aria-hidden="true">
+              <svg class="btn-icon wa-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.78 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.49-8.43zm-8.44 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.89-9.87 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Apartado de contacto con el desarrollador al final del scroll -->
+      <footer class="developer-cta" aria-label="Contacto con el desarrollador">
+        <p class="developer-text">¿Te gustó esta tarjeta? Hacé la tuya a medida y personalizada</p>
+        <a
+          id="btn-developer"
+          class="developer-link"
+          href="https://wa.me/5492214948539?text=%C2%A1Hola!%20Me%20encant%C3%B3%20la%20invitaci%C3%B3n%20digital%20de%20Spider-Man%20y%20me%20gustar%C3%ADa%20consultar%20para%20hacer%20una%20a%20medida%20y%20personalizada."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contactar al desarrollador →
+        </a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
